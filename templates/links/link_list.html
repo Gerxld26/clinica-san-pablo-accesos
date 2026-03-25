@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Accesos | Clínica San Pablo{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <div class="page-top">
+        <div>
+            <h1 class="page-title">Accesos</h1>
+            <p class="page-subtitle">Gestión centralizada de enlaces y plataformas de la clínica</p>
+        </div>
+
+        <a class="btn btn-primary" href="{% url 'links:link_create' %}">Nuevo acceso</a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card stat-card-wide">
+            <div class="stat-label">Total visible</div>
+            <div class="stat-value">{{ total_links }}</div>
+        </div>
+    </div>
+
+    <div class="panel panel-filters">
+        <form method="get" class="filters-grid">
+            <div class="filter-field">
+                <label class="label">Buscar</label>
+                <input type="text" name="q" value="{{ q }}" class="input" placeholder="Nombre, URL o categoría">
+            </div>
+
+            <div class="filter-field">
+                <label class="label">Navegador</label>
+                <select name="navegador" class="input">
+                    <option value="">Todos</option>
+                    <option value="chrome" {% if navegador == "chrome" %}selected{% endif %}>Chrome</option>
+                    <option value="edge" {% if navegador == "edge" %}selected{% endif %}>Edge</option>
+                    <option value="default" {% if navegador == "default" %}selected{% endif %}>Predeterminado</option>
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label class="label">Estado</label>
+                <select name="estado" class="input">
+                    <option value="">Todos</option>
+                    <option value="activos" {% if estado == "activos" %}selected{% endif %}>Activos</option>
+                    <option value="inactivos" {% if estado == "inactivos" %}selected{% endif %}>Inactivos</option>
+                </select>
+            </div>
+
+            <div class="filters-actions">
+                <button type="submit" class="btn btn-primary btn-block-mobile">Filtrar</button>
+                <a href="{% url 'links:link_list' %}" class="btn btn-light btn-block-mobile">Limpiar</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel table-panel desktop-only">
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Logo</th>
+                        <th>Orden</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Navegador</th>
+                        <th>Estado</th>
+                        <th>URL</th>
+                        <th class="actions-col">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for link in links %}
+                        <tr>
+                            <td>
+                                {% if link.logo %}
+                                    <img src="{{ link.logo.url }}" alt="{{ link.nombre }}" class="table-logo">
+                                {% else %}
+                                    <div class="table-logo-empty">Sin logo</div>
+                                {% endif %}
+                            </td>
+                            <td>{{ link.orden }}</td>
+                            <td>
+                                <div class="cell-title">{{ link.nombre }}</div>
+                                {% if link.descripcion %}
+                                    <div class="cell-subtitle">{{ link.descripcion|truncatechars:90 }}</div>
+                                {% endif %}
+                            </td>
+                            <td>{{ link.categoria|default:"-" }}</td>
+                            <td>
+                                <span class="badge badge-neutral">{{ link.get_navegador_requerido_display }}</span>
+                            </td>
+                            <td>
+                                {% if link.activo %}
+                                    <span class="badge badge-success">Activo</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ link.url }}" target="_blank" class="table-link">{{ link.url|truncatechars:55 }}</a>
+                            </td>
+                            <td class="actions">
+                                <a href="{% url 'links:link_update' link.pk %}" class="btn btn-sm btn-light">Editar</a>
+
+                                <form method="post" action="{% url 'links:link_toggle_status' link.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-light">
+                                        {% if link.activo %}Desactivar{% else %}Activar{% endif %}
+                                    </button>
+                                </form>
+
+                                <a href="{% url 'links:link_delete' link.pk %}" class="btn btn-sm btn-danger-outline">Eliminar</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8">
+                                <div class="empty-state">
+                                    No se encontraron accesos.
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mobile-cards mobile-only">
+        {% for link in links %}
+            <div class="mobile-access-card">
+                <div class="mobile-access-head">
+                    <div class="mobile-access-logo-wrap">
+                        {% if link.logo %}
+                            <img src="{{ link.logo.url }}" alt="{{ link.nombre }}" class="mobile-access-logo">
+                        {% else %}
+                            <div class="mobile-access-logo-empty">Sin logo</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mobile-access-main">
+                        <div class="mobile-access-title">{{ link.nombre }}</div>
+                        <div class="mobile-access-category">{{ link.categoria|default:"Sin categoría" }}</div>
+                    </div>
+                </div>
+
+                <div class="mobile-access-meta">
+                    <span class="badge badge-neutral">{{ link.get_navegador_requerido_display }}</span>
+                    {% if link.activo %}
+                        <span class="badge badge-success">Activo</span>
+                    {% else %}
+                        <span class="badge badge-danger">Inactivo</span>
+                    {% endif %}
+                </div>
+
+                {% if link.descripcion %}
+                    <div class="mobile-access-description">{{ link.descripcion|truncatechars:120 }}</div>
+                {% endif %}
+
+                <div class="mobile-access-url">
+                    <a href="{{ link.url }}" target="_blank" class="table-link">{{ link.url|truncatechars:60 }}</a>
+                </div>
+
+                <div class="mobile-access-actions">
+                    <a href="{% url 'links:link_update' link.pk %}" class="btn btn-light btn-flex">Editar</a>
+
+                    <form method="post" action="{% url 'links:link_toggle_status' link.pk %}" class="mobile-form-action">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-light btn-flex">
+                            {% if link.activo %}Desactivar{% else %}Activar{% endif %}
+                        </button>
+                    </form>
+
+                    <a href="{% url 'links:link_delete' link.pk %}" class="btn btn-danger-outline btn-flex">Eliminar</a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="panel">
+                <div class="empty-state">No se encontraron accesos.</div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

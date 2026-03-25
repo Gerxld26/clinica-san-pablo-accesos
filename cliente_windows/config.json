@@ -1,0 +1,6 @@
+{
+  "api_url": "http://127.0.0.1:8000/api/links/",
+  "window_title": "Accesos Clínica",
+  "window_width": 1180,
+  "window_height": 760
+}

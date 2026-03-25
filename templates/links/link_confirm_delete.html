@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Eliminar acceso{% endblock %}
+
+{% block content %}
+<div class="page-top">
+    <div>
+        <h1 class="page-title">Eliminar acceso</h1>
+        <p class="page-subtitle">Confirma la eliminación del registro</p>
+    </div>
+
+    <a class="btn btn-light" href="{% url 'links:link_list' %}">Volver</a>
+</div>
+
+<div class="panel confirm-panel">
+    <div class="confirm-box">
+        <h2 class="confirm-title">{{ link.nombre }}</h2>
+        <p class="confirm-text">Esta acción eliminará el acceso de forma permanente.</p>
+
+        <form method="post" class="confirm-actions">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Eliminar</button>
+            <a href="{% url 'links:link_list' %}" class="btn btn-light">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
